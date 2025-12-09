@@ -1,0 +1,415 @@
+@model GestionCompte.Models.ViewModels.CompteDetailsViewModel
+
+@{
+    ViewData["Title"] = "Détails du compte";
+}
+
+<style>
+    body {
+        background-color: #f5f7fb;
+    }
+
+    .page-wrapper {
+        padding-top: 10px;
+    }
+
+    .page-title {
+        font-size: 26px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-custom {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-header-custom {
+        background-color: #ffffff;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+    .label-title {
+        font-weight: 600;
+        color: #555;
+        margin-bottom: 2px;
+    }
+
+    .value-link {
+        color: #0d6efd;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .value-link:hover {
+        text-decoration: underline;
+    }
+
+    .badge-type-compte {
+        background-color: #0d6efd;
+        color: #ffffff;
+        font-size: 12px;
+        border-radius: 999px;
+        padding: 3px 10px;
+    }
+
+    .badge-statut-bloque {
+        background-color: #ffcc80;
+        color: #a15c00;
+        font-size: 12px;
+        border-radius: 999px;
+        padding: 3px 10px;
+    }
+
+    .amount-positive {
+        color: #2e7d32;
+        font-weight: 600;
+    }
+
+    .amount-negative {
+        color: #c62828;
+        font-weight: 600;
+    }
+
+    .table-transactions thead tr {
+        background-color: #f8f9fb;
+        font-weight: 600;
+    }
+
+    .table-transactions th {
+        font-size: 13px;
+        color: #555;
+        border-bottom-width: 1px;
+    }
+
+    .table-transactions td {
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .pagination .page-link {
+        font-size: 13px;
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+        color: #fff;
+    }
+
+    .pagination .page-item.disabled .page-link {
+        color: #aaa;
+    }
+
+    .stat-label {
+        font-weight: 600;
+        color: #444;
+    }
+
+    .stat-value-positive {
+        color: #2e7d32;
+        font-weight: 600;
+    }
+
+    .stat-value-negative {
+        color: #c62828;
+        font-weight: 600;
+    }
+
+    .stat-separator {
+        border-top: 1px solid #e0e0e0;
+        margin: 6px 0;
+    }
+</style>
+
+<div class="page-wrapper">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="page-title">Détails du compte</h2>
+
+        <div>
+            <a href="#" class="btn btn-outline-secondary btn-sm me-2">
+                ← Retour
+            </a>
+            <a href="#" class="btn btn-primary btn-sm">
+                + Nouvelle transaction
+            </a>
+        </div>
+    </div>
+
+    <form asp-controller="Compte" asp-action="Details" method="get" class="mb-4">
+        <div class="input-group" style="max-width: 400px;">
+            <span class="input-group-text">N° Compte</span>
+            <input type="text"
+                   name="numero"
+                   value="@Model?.NumeroRecherche"
+                   class="form-control"
+                   placeholder="Saisir le numéro du compte" />
+            <button type="submit" class="btn btn-primary">OK</button>
+        </div>
+    </form>
+
+    @if (ViewBag.MessageErreur != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.MessageErreur
+        </div>
+    }
+
+    @if (Model != null && Model.Compte != null)
+    {
+        <div class="row">
+            <div class="col-md-4 mb-3">
+
+                <div class="card card-custom mb-3">
+                    <div class="card-header card-header-custom">
+                        Informations du compte
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <span class="label-title">N° Compte:</span><br />
+                            <a href="#" class="value-link">@Model.Compte.Numero</a>
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="label-title">Titulaire:</span><br />
+                            @Model.Compte.Titulaire
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="label-title">Type:</span><br />
+                            <span class="badge badge-type-compte">
+                                @Model.Compte.TypeCompte.ToString()
+                            </span>
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="label-title">Solde actuel:</span><br />
+                            <span class="amount-positive">
+                                @Model.Compte.SoldeActuel.ToString("N0") FCFA
+                            </span>
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="label-title">Date de création:</span><br />
+                            @Model.Compte.DateCreation.ToString("dd/MM/yyyy")
+                        </p>
+
+                        <p class="mb-2">
+                            <span class="label-title">Statut:</span><br />
+                            @if (Model.Compte.StatutCompte == GestionCompte.Models.StatutCompte.Bloque)
+                            {
+                                <span class="badge badge-statut-bloque">
+                                    Bloqué
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Actif
+                                </span>
+                            }
+                        </p>
+
+                        @if (Model.Compte.DateDeblocage.HasValue)
+                        {
+                            <p class="mb-0">
+                                <span class="label-title">Date de déblocage:</span><br />
+                                @Model.Compte.DateDeblocage.Value.ToString("dd/MM/yyyy")
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        Statistiques
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-2">
+                            <span class="stat-label">Total des dépôts:</span><br />
+                            <span class="stat-value-positive">
+                                @Model.Statistiques?.TotalDepots.ToString("N0") FCFA
+                            </span>
+                        </p>
+
+                        <div class="stat-separator"></div>
+
+                        <p class="mb-2">
+                            <span class="stat-label">Total des retraits:</span><br />
+                            <span class="stat-value-negative">
+                                @Model.Statistiques?.TotalRetraits.ToString("N0") FCFA
+                            </span>
+                        </p>
+
+                        <div class="stat-separator"></div>
+
+                        <p class="mb-2">
+                            <span class="stat-label">Nombre de transactions:</span><br />
+                            @Model.Statistiques?.NombreTransactions
+                        </p>
+
+                        <div class="stat-separator"></div>
+
+                        <p class="mb-0">
+                            <span class="stat-label">Dernière transaction:</span><br />
+                            @(Model.Statistiques?.DateDerniereTransaction.HasValue == true
+                                ? Model.Statistiques.DateDerniereTransaction.Value.ToString("dd/MM/yyyy")
+                                : "Aucune")
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-8 mb-3">
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                        <span>Historique des transactions</span>
+
+                        <div class="d-flex align-items-center">
+                            
+                            <div class="dropdown me-2">
+                                <button class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        type="button"
+                                        id="dropdownFiltre"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    Filtrer
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownFiltre">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-action="Details"
+                                           asp-route-numero="@Model.NumeroRecherche"
+                                           asp-route-type=""
+                                           asp-route-page="1">
+                                            Tous
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-action="Details"
+                                           asp-route-numero="@Model.NumeroRecherche"
+                                           asp-route-type="Depot"
+                                           asp-route-page="1">
+                                            Dépôts
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-action="Details"
+                                           asp-route-numero="@Model.NumeroRecherche"
+                                           asp-route-type="Retrait"
+                                           asp-route-page="1">
+                                            Retraits
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <button type="button" class="btn btn-outline-secondary btn-sm">
+                                Exporter
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <table class="table table-hover table-transactions mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Montant</th>
+                                    <th>Solde après</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            @if (Model.Transactions != null && Model.Transactions.Any())
+                            {
+                                foreach (var t in Model.Transactions)
+                                {
+                                    var estDepot = t.TypeTransaction == GestionCompte.Models.TypeTransaction.Depot;
+                                    <tr>
+                                        <td>@t.Code</td>
+                                        <td>@t.Date.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            @if (estDepot)
+                                            {
+                                                <span class="badge bg-success">Dépôt</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Retrait</span>
+                                            }
+                                        </td>
+                                        <td class="@(estDepot ? "amount-positive" : "amount-negative")">
+                                            @(estDepot ? "+" : "-")@t.Montant.ToString("N0") FCFA
+                                        </td>
+                                        <td>@t.SoldeApres.ToString("N0") FCFA</td>
+                                        <td>@t.Description</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center py-3">
+                                        Aucune transaction trouvée.
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+
+                        @if (Model.TotalPages > 1)
+                        {
+                            <div class="d-flex justify-content-center my-3">
+                                <nav>
+                                    <ul class="pagination mb-0">
+                                        <li class="page-item @(Model.PageCourante <= 1 ? "disabled" : "")">
+                                            <a class="page-link"
+                                               asp-action="Details"
+                                               asp-route-numero="@Model.NumeroRecherche"
+                                               asp-route-type="@Model.FiltreType"
+                                               asp-route-page="@(Model.PageCourante - 1)">
+                                                Précédent
+                                            </a>
+                                        </li>
+
+                                        @for (int i = 1; i <= Model.TotalPages; i++)
+                                        {
+                                            <li class="page-item @(i == Model.PageCourante ? "active" : "")">
+                                                <a class="page-link"
+                                                   asp-action="Details"
+                                                   asp-route-numero="@Model.NumeroRecherche"
+                                                   asp-route-type="@Model.FiltreType"
+                                                   asp-route-page="@i">
+                                                    @i
+                                                </a>
+                                            </li>
+                                        }
+
+                                        <li class="page-item @(Model.PageCourante >= Model.TotalPages ? "disabled" : "")">
+                                            <a class="page-link"
+                                               asp-action="Details"
+                                               asp-route-numero="@Model.NumeroRecherche"
+                                               asp-route-type="@Model.FiltreType"
+                                               asp-route-page="@(Model.PageCourante + 1)">
+                                                Suivant
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
